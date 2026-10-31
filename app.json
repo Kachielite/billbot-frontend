@@ -15,7 +15,7 @@
       "usesAppleSignIn": true,
       "supportsTablet": false,
       "bundleIdentifier": "com.kachielite.billbotfrontend",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "icon": {
         "light": "./assets/BillBot-icon-light-1024.png",
         "dark": "./assets/BillBot-icon-dark-1024.png",
