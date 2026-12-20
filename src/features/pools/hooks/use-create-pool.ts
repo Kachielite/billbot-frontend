@@ -25,7 +25,7 @@ const useCreatePool = (groupId: string) => {
       onSuccess: async () => {
         await queryClient.invalidateQueries([QUERY_KEYS.GROUP_POOLS, groupId]);
         form.reset();
-        Toast.success('Pool created successfully');
+        Toast.success('Tab created');
         navigation.goBack();
       },
       onError: (error: AppError) => {
@@ -37,9 +37,6 @@ const useCreatePool = (groupId: string) => {
   const createPoolHandler = async () => {
     await form.handleSubmit((data) => createPool(data))();
   };
-
-  console.log('Form errors:', form.formState.errors);
-  console.log('Form values:', form.getValues());
 
   return { form, isCreating, createPoolHandler };
 };

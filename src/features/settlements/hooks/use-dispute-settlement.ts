@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from 'react-query';
 import { Toast } from 'toastify-react-native';
-import { QUERY_KEYS } from '@/core/common/constants/query-keys';
+import { refreshMoney } from '@/core/common/utils/refresh-money';
 import { AppError } from '@/core/common/error';
 import { disputeSettlementSchema, DisputeSettlementSchemaType } from '../settlements.dto';
 import { SettlementsService } from '../settlements.service';
@@ -22,8 +22,7 @@ const useDisputeSettlement = (poolId: string) => {
       SettlementsService.disputeSettlement(settlementId, data.reason),
     {
       onSuccess: (_data, { settlementId }) => {
-        queryClient.invalidateQueries([QUERY_KEYS.POOL_SETTLEMENTS, poolId]);
-        queryClient.invalidateQueries([QUERY_KEYS.SETTLEMENT_DETAIL, settlementId]);
+        refreshMoney(queryClient);
         Toast.success('Dispute submitted');
         form.reset();
       },

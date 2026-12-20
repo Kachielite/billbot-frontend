@@ -29,7 +29,7 @@ export default function ExpensesScreen({ route }: Props) {
   const nav = useNavigation() as any;
   const { selectedPool } = usePoolsStore();
   const [page, setPage] = useState(1);
-  const { expenses, pagination, isLoading, refetch } = usePoolExpenses(poolId, { page });
+  const { expenses, pagination, isLoading } = usePoolExpenses(poolId, { page });
 
   // accumulate pages
   const [allExpenses, setAllExpenses] = useState<Expense[]>([]);
@@ -118,7 +118,7 @@ export default function ExpensesScreen({ route }: Props) {
               title="No expenses yet"
               subtitle="Log an expense to get started."
               actionLabel="Log expense"
-              onAction={() => refetch()}
+              onAction={() => nav.navigate('NewExpense', { poolId })}
             />
           }
         />

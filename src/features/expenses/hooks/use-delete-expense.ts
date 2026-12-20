@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from 'react-query';
 import { Toast } from 'toastify-react-native';
-import { QUERY_KEYS } from '@/core/common/constants/query-keys';
+import { refreshMoney } from '@/core/common/utils/refresh-money';
 import { AppError } from '@/core/common/error';
 import { ExpensesService } from '../expenses.service';
 
@@ -12,8 +12,7 @@ const useDeleteExpense = (poolId: string) => {
     async (expenseId: string) => ExpensesService.deleteExpense(poolId, expenseId),
     {
       onSuccess: () => {
-        queryClient.invalidateQueries([QUERY_KEYS.POOL_EXPENSES, poolId]);
-        queryClient.invalidateQueries([QUERY_KEYS.POOL_BALANCES, poolId]);
+        refreshMoney(queryClient);
         Toast.success('Expense deleted');
       },
       onError: (error: AppError) => {

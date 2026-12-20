@@ -12,9 +12,8 @@ import React from 'react';
 import { TextStyles } from '@/core/common/constants/fonts';
 import useThemeColors from '@/core/common/hooks/use-theme-colors';
 import { Border, Card, Input, Radius, Spacing } from '@/core/common/constants/theme';
-import useGroupsStore from '@/features/groups/groups.state';
 import { formatAmount } from '@/core/common/utils/currency';
-import useGroupDetail from '@/features/groups/hooks/use-group-detail';
+import useTabPeople from '@/features/pools/hooks/use-tab-people';
 import { GroupMember } from '@/features/groups/groups.interface';
 import useProfile from '@/features/user/hooks/use-profile';
 import getInitials from '@/core/common/utils/get-initials';
@@ -98,15 +97,14 @@ const MemberCard = ({ member, index, isLast, amount, onAmountChange }: MemberCar
 };
 
 type SplitExpenseProps = {
+  poolId: string;
   form: UseFormReturn<LogExpenseSchemaType>;
 };
 
-export default function SplitExpense({ form }: SplitExpenseProps) {
+export default function SplitExpense({ form, poolId }: SplitExpenseProps) {
   const colors = useThemeColors();
   const [selectedOption, setSelectedOption] = React.useState<string>('evenly');
-  const { selectedGroup } = useGroupsStore();
-  const { group, isLoading: isLoadingMembers } = useGroupDetail(selectedGroup?.id ?? '');
-  const members = group?.members ?? [];
+  const { people: members, isLoading: isLoadingMembers } = useTabPeople(poolId);
   const [memberAmounts, setMemberAmounts] = React.useState<Record<string, string>>({});
 
   const totalAmount = form.watch('amount') ?? 0;

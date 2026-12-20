@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from 'react-query';
 import { Toast } from 'toastify-react-native';
-import { QUERY_KEYS } from '@/core/common/constants/query-keys';
+import { refreshMoney } from '@/core/common/utils/refresh-money';
 import { AppError } from '@/core/common/error';
 import { SettlementsService } from '../settlements.service';
 
@@ -12,8 +12,7 @@ const useConfirmSettlement = (poolId: string) => {
     async (settlementId: string) => SettlementsService.confirmSettlement(settlementId),
     {
       onSuccess: (_data, settlementId) => {
-        queryClient.invalidateQueries([QUERY_KEYS.POOL_SETTLEMENTS, poolId]);
-        queryClient.invalidateQueries([QUERY_KEYS.SETTLEMENT_DETAIL, settlementId]);
+        refreshMoney(queryClient);
         Toast.success('Settlement confirmed');
       },
       onError: (error: AppError) => {

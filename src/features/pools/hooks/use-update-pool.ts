@@ -31,7 +31,7 @@ const useUpdatePool = (poolId: string) => {
         await queryClient.invalidateQueries([QUERY_KEYS.POOL_DETAIL, poolId]);
         await queryClient.invalidateQueries(QUERY_KEYS.GROUP_POOLS);
         await queryClient.invalidateQueries(QUERY_KEYS.GROUP_DETAIL);
-        Toast.success('Pool updated successfully');
+        Toast.success('Tab updated');
         form.reset();
         navigation.goBack();
       },

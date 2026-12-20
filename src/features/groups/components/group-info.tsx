@@ -10,7 +10,6 @@ import { formatAmount } from '@/core/common/utils/currency';
 import getInitials from '@/core/common/utils/get-initials';
 import Tooltip from '@/core/common/components/tooltip';
 import { GroupDetail } from '@/features/groups/groups.interface';
-import useUserStore from '@/features/user/user.state';
 import useProfile from '@/features/user/hooks/use-profile';
 
 const AVATAR_SIZE = 45;
@@ -102,12 +101,11 @@ const DEFAULT_EMOJI_BG = '#9370DB';
 export default function GroupInfo({ group }: { group: GroupDetail }) {
   const scheme = useColorScheme();
   const colors = useThemeColors();
-  const { user } = useUserStore();
   const { profile } = useProfile();
   const { balances, isLoading: isLoadingBalance } = useGroupBalances(group.id);
 
-  const currency = profile?.currency?.symbol || '$';
-  const userId = user?.id;
+  const currency = profile?.currency?.symbol || '₦';
+  const userId = profile?.id;
   let totalOwedByMe = 0;
   let totalOwedToMe = 0;
 
@@ -181,10 +179,9 @@ export default function GroupInfo({ group }: { group: GroupDetail }) {
                 <SkeletonBox
                   width="70%"
                   height={14}
-                  radius={4}
-                  style={{ marginBottom: Spacing.xs }}
+                  style={{ marginBottom: Spacing.xs, borderRadius: 4 }}
                 />
-                <SkeletonBox width="50%" height={32} radius={6} />
+                <SkeletonBox width="50%" height={32} style={{ borderRadius: 6 }} />
               </View>
             </View>
           ) : (

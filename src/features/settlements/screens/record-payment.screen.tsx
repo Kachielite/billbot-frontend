@@ -12,8 +12,10 @@ import CustomTextInput from '@/core/common/components/form/custom-text-input';
 import CustomTextAreaInput from '@/core/common/components/form/custom-text-area-input';
 import CustomButton from '@/core/common/components/form/custom-button';
 import useSubmitSettlement from '@/features/settlements/hooks/use-submit-settlement';
-import usePoolDetail from '@/features/pools/hooks/use-pool-detail';
-import useGroupDetail from '@/features/groups/hooks/use-group-detail';
+import usePoolBalances from '@/features/balances/hooks/use-pool-balances';
+import usePoolSettlements from '@/features/settlements/hooks/use-pool-settlements';
+import { stillToPay } from '@/features/settlements/still-to-pay';
+import useTabPeople from '@/features/pools/hooks/use-tab-people';
 import useProfile from '@/features/user/hooks/use-profile';
 import InfoBox from '@/core/common/components/info-box';
 
@@ -25,21 +27,32 @@ export default function RecordPaymentScreen({ route }: Props) {
   const colors = useThemeColors();
   const { profile } = useProfile();
 
-  const { pool } = usePoolDetail(poolId);
-  const { group } = useGroupDetail(pool?.groupId ?? '');
-  const members = group?.members ?? [];
+  const { people } = useTabPeople(poolId);
 
   const { form, isSubmitting, submitSettlement } = useSubmitSettlement(poolId);
+  const { balances, isLoading: isLoadingBalances } = usePoolBalances(poolId);
+  const { settlements, isLoading: isLoadingSettlements } = usePoolSettlements(poolId);
+  const isLoadingDebts = isLoadingBalances || isLoadingSettlements;
   const [proof, setProof] = React.useState<Asset | null>(null);
 
-  const otherMembers: DropdownOption<string>[] = members
+  const otherMembers: DropdownOption<string>[] = people
     .filter((m) => m.userId !== profile?.id)
     .map((m) => ({ label: m.name, value: m.userId }));
 
   React.useEffect(() => {
-    if (prefillToUserId) form.setValue('toUserId', prefillToUserId, { shouldValidate: false });
-    if (prefillAmount != null) form.setValue('amount', prefillAmount, { shouldValidate: false });
-  }, [prefillToUserId, prefillAmount]);
+    // Opened from a specific debt, or else suggest the first one still to pay
+    const debt = prefillToUserId
+      ? { toUserId: prefillToUserId, amount: prefillAmount }
+      : isLoadingDebts
+        ? null
+        : balances
+            .filter((b) => b.from.id === profile?.id)
+            .map((b) => ({ toUserId: b.to.id, amount: stillToPay(b, settlements) }))
+            .find((d) => d.amount > 0);
+    if (!debt || form.formState.isDirty) return;
+    form.reset({ toUserId: debt.toUserId, amount: debt.amount });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only refill when the debts load
+  }, [prefillToUserId, prefillAmount, isLoadingDebts, profile?.id]);
 
   async function pickProof() {
     try {
