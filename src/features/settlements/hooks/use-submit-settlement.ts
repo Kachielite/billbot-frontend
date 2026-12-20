@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from 'react-query';
 import { Asset } from 'react-native-image-picker';
 import { Toast } from 'toastify-react-native';
-import { QUERY_KEYS } from '@/core/common/constants/query-keys';
+import { refreshMoney } from '@/core/common/utils/refresh-money';
 import { AppError } from '@/core/common/error';
 import { submitSettlementSchema, SubmitSettlementSchemaType } from '../settlements.dto';
 import { SettlementsService } from '../settlements.service';
@@ -22,8 +22,7 @@ const useSubmitSettlement = (poolId: string) => {
       SettlementsService.submitSettlement(poolId, data, proof),
     {
       onSuccess: () => {
-        queryClient.invalidateQueries([QUERY_KEYS.POOL_SETTLEMENTS, poolId]);
-        queryClient.invalidateQueries([QUERY_KEYS.POOL_BALANCES, poolId]);
+        refreshMoney(queryClient);
         Toast.success('Settlement submitted successfully');
         form.reset();
       },

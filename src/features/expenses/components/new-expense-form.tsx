@@ -74,7 +74,7 @@ export default function NewExpenseForm({ form, poolId }: NewExpenseFormProps) {
           disabled={isLoading}
         />
 
-        <SplitExpense form={form} />
+        <SplitExpense form={form} poolId={poolId} />
 
         {/* ── Recurring row ── */}
         <View style={styles.recurringRow}>
@@ -89,7 +89,7 @@ export default function NewExpenseForm({ form, poolId }: NewExpenseFormProps) {
                   onValueChange={(next) => {
                     onChange(next);
                     if (next) {
-                      form.setValue('recurrenceFrequency', 'daily');
+                      form.setValue('recurrenceFrequency', 'monthly');
                     } else {
                       form.setValue('recurrenceFrequency', undefined as any);
                     }

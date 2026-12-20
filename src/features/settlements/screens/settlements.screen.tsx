@@ -34,7 +34,7 @@ export default function SettlementsScreen({ route }: Props) {
   const { group } = useGroupDetail(pool?.groupId ?? '');
   const members = group?.members ?? [];
 
-  const { settlements, isLoading, refetch } = usePoolSettlements(poolId);
+  const { settlements, isLoading } = usePoolSettlements(poolId);
   const { confirmSettlement, isConfirming } = useConfirmSettlement(poolId);
 
   const [disputeTarget, setDisputeTarget] = React.useState<Settlement | null>(null);
@@ -102,7 +102,7 @@ export default function SettlementsScreen({ route }: Props) {
               title="No settlements yet"
               subtitle="Record a payment to get started."
               actionLabel="Record payment"
-              onAction={() => refetch()}
+              onAction={() => nav.navigate('RecordPayment', { poolId })}
             />
           }
         />

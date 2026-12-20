@@ -19,7 +19,7 @@ export const ExpenseCard = ({ expense }: { expense: Expense }) => {
   const swatch = colors.groupColors[seed % colors.groupColors.length];
 
   const description = expense.description ?? 'No description';
-  const amount = `${expense.currency || '$'} ${formatAmount(expense.amount)}`;
+  const amount = `${expense.currency || '₦'} ${formatAmount(expense.amount)}`;
   const splits = expense.splits?.length ?? 0;
   const splitLabel = `Split ${splits} ${splits === 1 ? 'way' : 'ways'}`;
   const dateLabel = moment(expense.createdAt).format('MMMM D');

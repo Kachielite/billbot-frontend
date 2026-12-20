@@ -16,7 +16,7 @@ const usePoolDetail = (poolId: string) => {
         setSelectedPool(pool);
       },
       onError: (err: AppError) => {
-        Toast.error(err.message || 'Failed to load pool');
+        Toast.error(err.message || 'Failed to load tab');
       },
     },
   );

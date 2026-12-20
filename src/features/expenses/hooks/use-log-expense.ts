@@ -2,7 +2,7 @@ import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from 'react-query';
 import { Toast } from 'toastify-react-native';
-import { QUERY_KEYS } from '@/core/common/constants/query-keys';
+import { refreshMoney } from '@/core/common/utils/refresh-money';
 import { AppError } from '@/core/common/error';
 import { logExpenseSchema, LogExpenseSchemaType } from '../expenses.dto';
 import { ExpensesService } from '../expenses.service';
@@ -30,8 +30,7 @@ const useLogExpense = (poolId: string) => {
     async (data: LogExpenseSchemaType) => ExpensesService.logExpense(poolId, data),
     {
       onSuccess: async () => {
-        await queryClient.invalidateQueries([QUERY_KEYS.POOL_EXPENSES, poolId]);
-        await queryClient.invalidateQueries([QUERY_KEYS.POOL_BALANCES, poolId]);
+        await refreshMoney(queryClient);
         Toast.success('Expense logged successfully');
         form.reset();
         clearDraftExpense();

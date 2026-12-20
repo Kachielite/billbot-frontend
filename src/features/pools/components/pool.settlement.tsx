@@ -11,6 +11,7 @@ import Tooltip from '@/core/common/components/tooltip';
 import { formatAmount } from '@/core/common/utils/currency';
 import EmptyState from '@/core/common/components/empty-state';
 import usePoolSettlements from '@/features/settlements/hooks/use-pool-settlements';
+import { stillToPay } from '@/features/settlements/still-to-pay';
 import { useNavigation } from '@react-navigation/native';
 
 type Props = {
@@ -25,19 +26,6 @@ export default function PoolSettlement({ balances, isLoading, poolId }: Props) {
   const getName = useGetName();
   const { profile } = useProfile();
   const { settlements, isLoading: isLoadingSettlement } = usePoolSettlements(poolId);
-
-  const settlementStatus = React.useCallback(
-    (toUser: string, fromUser: string, amount: number) => {
-      const settlementInQuestion = settlements?.find(
-        (s) => s.toUser === toUser && s.fromUser === fromUser && s.amount === amount,
-      );
-      if (settlementInQuestion) {
-        return settlementInQuestion.status;
-      }
-      return null;
-    },
-    [settlements],
-  );
 
   return (
     <View style={styles.container}>
@@ -126,7 +114,7 @@ export default function PoolSettlement({ balances, isLoading, poolId }: Props) {
                 const toId = entry.to.id;
                 const currency = entry.currency;
                 const amount = formatAmount(entry.amount);
-                const settlementState = settlementStatus(toId, fromId, entry.amount);
+                const leftToPay = stillToPay(entry, settlements);
 
                 return (
                   <View
@@ -156,43 +144,41 @@ export default function PoolSettlement({ balances, isLoading, poolId }: Props) {
                       <Text style={[TextStyles.amountSmall, { color: colors.error }]}>
                         {currency} {amount}
                       </Text>
-                      {settlementState === 'pending_verification' &&
-                        profile?.id === entry.from.id && (
-                          <Text
-                            style={[
-                              TextStyles.caption,
-                              styles.settleBtn,
-                              {
-                                color: colors.status.onPendingContainer,
-                                backgroundColor: colors.status.pendingContainer,
-                                borderColor: colors.status.pending,
-                              },
-                            ]}
-                          >
-                            Pending verification
-                          </Text>
-                        )}
-                      {settlementState !== 'pending_verification' &&
-                        profile?.id === entry.from.id && (
-                          <TouchableOpacity
-                            style={[
-                              styles.settleBtn,
-                              {
-                                backgroundColor: colors.primaryContainer,
-                                borderColor: colors.primary,
-                              },
-                            ]}
-                            onPress={() => {
-                              const toUserId = toId;
-                              const amount = entry.amount;
-                              navigation.navigate('RecordPayment', { poolId, toUserId, amount });
-                            }}
-                          >
-                            <Text style={[TextStyles.label, { color: colors.primary }]}>
-                              Settle
-                            </Text>
-                          </TouchableOpacity>
-                        )}
+                      {leftToPay === 0 && profile?.id === entry.from.id && (
+                        <Text
+                          style={[
+                            TextStyles.caption,
+                            styles.settleBtn,
+                            {
+                              color: colors.status.onPendingContainer,
+                              backgroundColor: colors.status.pendingContainer,
+                              borderColor: colors.status.pending,
+                            },
+                          ]}
+                        >
+                          Pending verification
+                        </Text>
+                      )}
+                      {leftToPay > 0 && profile?.id === entry.from.id && (
+                        <TouchableOpacity
+                          style={[
+                            styles.settleBtn,
+                            {
+                              backgroundColor: colors.primaryContainer,
+                              borderColor: colors.primary,
+                            },
+                          ]}
+                          onPress={() => {
+                            navigation.navigate('RecordPayment', {
+                              poolId,
+                              toUserId: toId,
+                              amount: leftToPay,
+                            });
+                          }}
+                        >
+                          <Text style={[TextStyles.label, { color: colors.primary }]}>Settle</Text>
+                        </TouchableOpacity>
+                      )}
                     </View>
                   </View>
                 );

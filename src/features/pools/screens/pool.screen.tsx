@@ -94,7 +94,6 @@ export default function PoolScreen({ route }: Props) {
         <PoolBalances
           memberSummary={memberSummary}
           totalAmount={totalAmount}
-          splitType={pool.splitType}
           totalExpenses={pagination?.total_items ?? 0}
           amountCollected={amountCollected}
           isLoading={isLoadingBalance || isLoadingExpenses}

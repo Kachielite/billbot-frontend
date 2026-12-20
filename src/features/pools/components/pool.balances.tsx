@@ -15,7 +15,6 @@ type PoolBalancesProps = {
   totalAmount: number;
   amountCollected: number;
   totalExpenses: number;
-  splitType: string;
 };
 
 export default function PoolBalances({
@@ -24,7 +23,6 @@ export default function PoolBalances({
   totalAmount,
   amountCollected,
   totalExpenses,
-  splitType,
 }: PoolBalancesProps) {
   const colors = useThemeColors();
   const { profile, isLoading: isLoadingUserProfile } = useProfile();
@@ -53,7 +51,7 @@ export default function PoolBalances({
     },
   ];
 
-  const currency = profile?.currency?.symbol || '$';
+  const currency = profile?.currency?.symbol || '₦';
   const percentageCollected = totalAmount > 0 ? (amountCollected / totalAmount) * 100 : 0;
 
   return (
@@ -69,7 +67,7 @@ export default function PoolBalances({
           {currency} {formatAmount(totalAmount)}
         </Text>
         <Text style={[TextStyles.caption, { color: colors.primaryCard.labelText }]}>
-          {totalExpenses} expenses · {splitType === 'equal' ? 'Equal' : 'Unequal'} split
+          {totalExpenses} {totalExpenses === 1 ? 'expense' : 'expenses'}
         </Text>
         <View style={[styles.divider, { backgroundColor: colors.text.inverse }]} />
       </View>
@@ -98,7 +96,7 @@ export default function PoolBalances({
       <View style={styles.balanceBar}>
         <View style={styles.balanceBarLabel}>
           <Text style={[TextStyles.captionBold, { color: colors.primaryCard.labelText }]}>
-            COLLECTED
+            SETTLED
           </Text>
           <View style={styles.balanceBarLabel}>
             <Text style={[TextStyles.captionBold, { color: colors.text.onPrimary }]}>
